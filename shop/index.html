@@ -202,8 +202,8 @@ h1 {
 }
 .coupon-art-slot {
   width:100%;
-  max-width:320px;
-  aspect-ratio:16 / 9;
+  max-width:350px;
+  aspect-ratio:1 / 1;
   margin:8px auto 0;
   display:flex;
   align-items:center;
@@ -211,7 +211,7 @@ h1 {
   background:transparent;
   border:0;
   padding:0;
-  overflow:hidden;
+  overflow:visible;
 }
 .custom-order-layout.coupon-hidden {
   grid-template-columns:minmax(0,966px);
@@ -722,7 +722,10 @@ footer {
     gap:18px;
     max-width:998px;
   }
-  .coupon-art-slot { max-width:260px; }
+  .coupon-art-slot {
+    max-width:290px;
+    aspect-ratio:1 / 1;
+  }
   .custom-grid {
     grid-template-columns:repeat(3,minmax(0,1fr));
     max-width:720px;
@@ -769,8 +772,9 @@ footer {
     width:100%;
   }
   .coupon-art-slot {
-    width:min(320px,100%);
+    width:min(340px,100%);
     max-width:100%;
+    aspect-ratio:1 / 1;
     margin:0 auto;
   }
   .custom-grid {
