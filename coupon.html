@@ -101,7 +101,7 @@
 <body>
 <main>
   <h1>Gestione coupon FedePictures</h1>
-  <p>Da questa pagina puoi gestire le promozioni dello Shop modificando la configurazione qui sotto e pubblicando nuovamente il file su GitHub.</p>
+  <p>Da questa pagina puoi gestire la promozione dello Shop modificando la configurazione qui sotto e pubblicando nuovamente il file su GitHub.</p>
 
   <section class="panel" aria-labelledby="global-switch-title">
     <h2 id="global-switch-title">1. Attivazione generale coupon</h2>
@@ -109,45 +109,46 @@
       <strong>Stato attuale:</strong>
       <span id="global-status" class="status on">ON</span>
     </div>
-    <p class="note" id="global-status-help">ON: i coupon attivi possono essere utilizzati.</p>
-    <p><strong>Per cambiare stato:</strong> nel blocco JSON in fondo al file, modifica il primo valore <code>"enabled"</code>:</p>
+    <p class="note" id="global-status-help">ON: il coupon è attivo e può essere utilizzato.</p>
+    <p><strong>Per cambiare stato:</strong> nel blocco JSON in fondo al file, modifica il valore <code>"enabled"</code>:</p>
     <pre>"enabled": true</pre>
-    <p class="note">Usa <code>true</code> per ON e <code>false</code> per OFF. OFF disattiva temporaneamente tutti i coupon senza eliminarli.</p>
+    <p class="note">Usa <code>true</code> per ON e <code>false</code> per OFF. OFF disattiva temporaneamente il coupon senza eliminarlo.</p>
   </section>
 
   <section class="panel">
     <h2>2. Coupon attualmente configurato</h2>
     <div class="coupon-card">
-      <div class="coupon-code">CONAFFETTO</div>
-      <p><strong>Sconto:</strong> 3 € per ogni unità con personalizzazione ritratto.</p>
-      <p><strong>Validità:</strong> su tutte le tipologie di prodotto per cui il cliente ha selezionato l'opzione ritratto.</p>
+      <div class="coupon-code">MEGLIOTARDICHEMAI</div>
+      <p><strong>Sconto:</strong> 30% sul prezzo delle palline in pronta consegna.</p>
+      <p><strong>Prodotti inclusi:</strong> palline già disponibili in pronta consegna, sia in plastica sia in vetro.</p>
+      <p><strong>Esclusioni:</strong> palline personalizzate su ordinazione e tutti gli altri prodotti, anche se presenti nella pronta consegna.</p>
       <p><strong>Limite:</strong> una sola utilizzazione per indirizzo email.</p>
-      <p class="note">I prodotti senza ritratto non ricevono questo sconto. Se nel carrello non c'è almeno un ritratto, il coupon non viene applicato.</p>
+      <p class="note">Il coupon viene applicato soltanto se nel carrello è presente almeno una pallina in pronta consegna. Lo sconto viene calcolato esclusivamente sul prezzo di queste palline.</p>
     </div>
   </section>
 
-  <p class="warning"><strong>Attenzione:</strong> questo file è pubblicato sul sito e la sua configurazione può essere letta da chiunque. I codici coupon non sono segreti. La verifica del prezzo e dell'utilizzo viene comunque ripetuta dal Worker prima di accettare l'ordine.</p>
+  <p class="warning"><strong>Attenzione:</strong> questo file è pubblicato sul sito e la sua configurazione può essere letta da chiunque. I codici coupon non sono segreti. La verifica del prezzo, dei prodotti ammessi e dell'utilizzo viene ripetuta dal Worker prima di accettare l'ordine.</p>
 
-  <h2>3. Configurazione dei coupon</h2>
-  <p>Modifica soltanto il JSON nello script qui sotto. Per disattivare soltanto CONAFFETTO, imposta <code>"active": false</code>. Per disattivare tutti i coupon, usa l'interruttore generale <code>"enabled": false</code>.</p>
+  <h2>3. Configurazione del coupon</h2>
+  <p>Modifica soltanto il JSON nello script qui sotto. Per disattivare il coupon, imposta <code>"active": false</code>. Per disattivarlo globalmente, usa <code>"enabled": false</code>.</p>
 </main>
 
 <!--
   CONFIGURAZIONE LETTA DAL WORKER.
-  enabled: true = ON; enabled: false = OFF per tutti i coupon.
+  enabled: true = ON; enabled: false = OFF.
   active: true/false attiva o disattiva il singolo coupon.
+  scope: ready_baubles = soltanto palline in pronta consegna.
 -->
 <script type="application/json" id="fedepictures-coupon-config">
 {
-  "enabled": false,
+  "enabled": true,
   "coupons": {
-    "CONAFFETTO": {
+    "MEGLIOTARDICHEMAI": {
       "active": true,
-      "type": "fixed",
-      "value": 3,
-      "scope": "portrait",
-      "perUnit": true,
-      "label": "3 € di sconto per ogni unità con personalizzazione ritratto",
+      "type": "percent",
+      "value": 30,
+      "scope": "ready_baubles",
+      "label": "30% di sconto sulle palline presenti nella pronta consegna",
       "expiresAt": null
     }
   }
@@ -162,13 +163,15 @@
     try {
       const config = JSON.parse(configElement.textContent);
       const enabled = config.enabled === true;
+      const coupon = config.coupons && config.coupons.MEGLIOTARDICHEMAI;
+      const active = enabled && coupon && coupon.active === true;
 
-      statusElement.textContent = enabled ? "ON" : "OFF";
-      statusElement.classList.toggle("on", enabled);
-      statusElement.classList.toggle("off", !enabled);
-      helpElement.textContent = enabled
-        ? "ON: i coupon attivi possono essere utilizzati."
-        : "OFF: tutti i coupon sono temporaneamente disattivati.";
+      statusElement.textContent = active ? "ON" : "OFF";
+      statusElement.classList.toggle("on", active);
+      statusElement.classList.toggle("off", !active);
+      helpElement.textContent = active
+        ? "ON: il coupon MEGLIOTARDICHEMAI è attivo."
+        : "OFF: il coupon è temporaneamente disattivato.";
     } catch (_) {
       statusElement.textContent = "ERRORE";
       statusElement.classList.remove("on");
