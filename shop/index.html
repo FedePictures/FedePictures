@@ -2103,11 +2103,18 @@ async function updateCouponArtworkVisibility() {
     if (!configElement) throw new Error('Configurazione coupon non trovata');
 
     const config = JSON.parse(configElement.textContent);
-    const coupon = config && config.coupons
-      ? config.coupons.CONAFFETTO
-      : null;
 
-    const couponIsActive = config.enabled === true && coupon && coupon.active === true;
+    // Non cerchiamo un codice specifico: basta che esista almeno
+    // un coupon attivo e non scaduto nella configurazione.
+    const hasActiveCoupon = Object.values(config.coupons || {}).some(coupon => {
+      if (!coupon || coupon.active !== true) return false;
+      if (!coupon.expiresAt) return true;
+
+      const expiresAt = Date.parse(coupon.expiresAt);
+      return Number.isFinite(expiresAt) && Date.now() <= expiresAt;
+    });
+
+    const couponIsActive = config.enabled === true && hasActiveCoupon;
 
     if (couponIsActive) {
       layout.classList.remove('coupon-hidden');
